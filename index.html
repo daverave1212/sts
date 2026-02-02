@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slay the Spire</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="utils.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="scripts/Counter.css" />
+</head>
+<body>
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/cards.js"></script>
+    <script src="scripts/Counter.js"></script>
+
+    <div id="app">
+        <div id="Menu" class="page img-background flex column gap-1" style="padding: 2rem; padding-left: 10vw; padding-bottom: 10vh; justify-content: end;">
+            <div class="sts-font sts-button">Play</div>
+            <div class="sts-font sts-button">Settings</div>
+            <div class="sts-font sts-button">Quit</div>
+        </div>
+
+        <div id="Board" class="page img-background gap-1" style="background-image: url('img/Ironclad.png');">
+            <div class="flex gap-1">
+                <div class="sts-font sts-button" onclick="showPage('Menu')">Back</div>
+                <div class="sts-font sts-button" onclick="nextCharacter()">Change Character</div>
+            </div>
+            <div id="Board-Buttons" class="center-content gap-1">
+            </div>
+            <div id="Power" class="center-content margin-top-1 gap-1">
+                <img class="shadowed more" src="img/PowerIronclad.PNG" style="border-radius: 1rem;"/>
+                <img id="Power-Extra" class="shadowed more" src="" style="display: none;"/>
+            </div>
+        </div>
+        <script>
+            const CHARACTERS = ["Ironclad", "Silent", "Defect", "Watcher"]
+            function setCharacter(i) {
+                const characterName = CHARACTERS[i]
+                console.log(`Set character to ${characterName}`)
+                document.querySelector('#Board').style['background-image'] = `url('img/${characterName}.png')`
+                document.querySelector('#Power img').setAttribute('src', `img/Power${characterName}.png`)
+
+                if (characterName == 'Silent') {
+                    document.querySelector('#Power-Extra').setAttribute('src', 'img/PowerSilentExtra.png')
+                    document.querySelector('#Power-Extra').style.display = ''
+                } else {
+                    document.querySelector('#Power-Extra').style.display = 'none'
+                }
+            }
+            
+            if (getLocalStorageState('characterIndex') == null) {
+                setLocalStorageState('characterIndex', 0)
+            }
+            setCharacter(getLocalStorageState('characterIndex'))
+
+            onLocalStorageStateChange('characterIndex', newI => {
+                let i = parseInt(newI) % CHARACTERS.length
+                setCharacter(i)
+            })
+            
+
+            function nextCharacter() {
+                const i = parseInt(getLocalStorageState('characterIndex'))
+                const newI = (i + 1) % CHARACTERS.length
+                setLocalStorageState('characterIndex', newI)
+            }
+            
+
+            const energyCounter = createCounter('energy', { min: 0, max: 6, defaultValue: 3, color: 'orange' })
+            const blockCounter = createCounter('block', { min: 0, max: 10, defaultValue: 0, color: 'rgb(71, 88, 124)' })
+            const hpCounter = createCounter('hp', { min: 0, max: 10, defaultValue: 10, color: 'darkred' })
+            document.querySelector('#Board-Buttons').appendChild(energyCounter)
+            document.querySelector('#Board-Buttons').appendChild(blockCounter)
+            document.querySelector('#Board-Buttons').appendChild(hpCounter)
+        </script>
+
+
+
+
+    </div>
+
+    
+
+    <!-- JS -->
+    
+    <script src="scripts/pager.js"></script>
+
+    <script>
+        showPage('Board')
+    </script>
+</body>
+</html>
